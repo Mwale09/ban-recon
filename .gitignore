@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+ENV/
+build/
+dist/
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Virtual environments
+venv/
+.venv/
+
+# Editor files
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Environment variables
+.env
+.env.*
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# Database
+*.db
+
+# Generated files
+*.sqlite3
+*.sqlite
+
+# Coverage reports
+coverage.xml
+coverage/
+
+# Python packaging
+*.egg-info/
+.eggs/
+*.egg
+
+# Local environment settings
+.local/

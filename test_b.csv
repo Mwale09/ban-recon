@@ -1,0 +1,4 @@
+BankRef,PostingDate,Narrative,Amount
+B01,2024-01-01,Payment,100
+B02,2024-01-01,Payment,100
+B03,2024-01-01,Payment,100
