@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:8000';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 export const api = axios.create({
   baseURL: API_URL,
@@ -16,7 +16,7 @@ api.interceptors.request.use((config) => {
 
 export const loginUser = async (username, password) => {
   const form = new URLSearchParams();
-  form.append('username', username);
+  form.append('username', username.trim());
   form.append('password', password);
   const response = await axios.post(`${API_URL}/login`, form, {
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
@@ -27,9 +27,11 @@ export const loginUser = async (username, password) => {
 
 export const registerUser = async (username, password) => {
   const form = new URLSearchParams();
-  form.append('username', username);
+  form.append('username', username.trim());
   form.append('password', password);
-  return axios.post(`${API_URL}/register`, form);
+  return axios.post(`${API_URL}/register`, form, {
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+  });
 };
 
 export const logout = () => {

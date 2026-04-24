@@ -1,12 +1,18 @@
-from fastapi import FastAPI, Depends, HTTPException, status, UploadFile, File, Form
-from fastapi.security import OAuth2PasswordRequestForm
-from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.orm import Session
 import os
+import sys
 import math
 import json
 
-from . import models, database, auth
+from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Request
+from fastapi.security import OAuth2PasswordRequestForm
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
+
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
+
+from backend import models, database, auth
 from src.data_import import load_and_validate_ledger, load_and_validate_bank
 from src.matching import match_transactions
 from src.rules import flag_duplicates
@@ -23,8 +29,26 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+def _parse_credentials(payload: dict):
+    username = str(payload.get("username", "")).strip()
+    password = str(payload.get("password", ""))
+    if not username or not password:
+        raise HTTPException(status_code=422, detail="Username and password are required")
+    if len(password) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters long")
+    return username, password
+
 @app.post("/register")
-def register(username: str = Form(...), password: str = Form(...), db: Session = Depends(database.get_db)):
+async def register(request: Request, db: Session = Depends(database.get_db)):
+    content_type = request.headers.get("content-type", "").lower()
+    if "application/json" in content_type:
+        payload = await request.json()
+    else:
+        form_data = await request.form()
+        payload = dict(form_data)
+
+    username, password = _parse_credentials(payload)
+
     user = db.query(models.User).filter(models.User.username == username).first()
     if user:
         raise HTTPException(status_code=400, detail="Username already registered")
@@ -36,8 +60,16 @@ def register(username: str = Form(...), password: str = Form(...), db: Session =
     return {"message": "User registered successfully"}
 
 @app.post("/login")
-def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(database.get_db)):
-    user = auth.authenticate_user(db, form_data.username, form_data.password)
+async def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(database.get_db)):
+    username = form_data.username
+    password = form_data.password
+
+    content_type = request.headers.get("content-type", "").lower()
+    if "application/json" in content_type:
+        payload = await request.json()
+        username, password = _parse_credentials(payload)
+
+    user = auth.authenticate_user(db, username, password)
     if not user:
         raise HTTPException(status_code=401, detail="Incorrect username or password")
     access_token = auth.create_access_token(data={"sub": user.username})
